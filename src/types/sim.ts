@@ -9,8 +9,7 @@ export type StatsPoint = {
 };
 
 export type SimParams = {
-  litterMin: number;
-  litterMax: number;
+  litterSize: number;
   carryingCapacity: number;
   kittenMortalityBoost: number;
   breedingWeeks: number;
@@ -20,6 +19,7 @@ export type SimWeekState = {
   week: number;
   breeding: boolean;
   cats: CatNode[];
+  totalDeaths: number;
   log: string[];
   history: StatsPoint[];
   params: SimParams;

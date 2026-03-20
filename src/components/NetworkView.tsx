@@ -56,10 +56,10 @@ function layoutHorizontal(nodes: CatNode[], y: number, width: number): Map<numbe
 
 export default function NetworkView({ cats }: Props) {
   const width = 560;
-  const height = 280;
-  const maleY = 92;
-  const femaleY = 202;
-  const dividerY = 148;
+  const height = 252;
+  const maleY = 84;
+  const femaleY = 182;
+  const dividerY = 132;
   const maleHiddenY = maleY - 40;
   const femaleHiddenY = Math.min(height - 30, femaleY + 26);
 
@@ -106,7 +106,7 @@ export default function NetworkView({ cats }: Props) {
         <text x={24} y={38} className="network-title">
           オス
         </text>
-        <text x={24} y={168} className="network-title">
+        <text x={24} y={154} className="network-title">
           メス
         </text>
         <line x1={20} y1={dividerY} x2={width - 20} y2={dividerY} className="network-divider" />

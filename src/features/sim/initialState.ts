@@ -24,11 +24,11 @@ export function createInitialState(): SimWeekState {
     week: 0,
     breeding: true,
     cats: createInitialCats(),
+    totalDeaths: 0,
     log: ["初期化完了"],
     history: [],
     params: {
-      litterMin: 3,
-      litterMax: 6,
+      litterSize: 5,
       carryingCapacity: 60,
       kittenMortalityBoost: 1.0,
       breedingWeeks: 39,

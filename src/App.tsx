@@ -6,7 +6,7 @@ import ControlPanel from "./components/ControlPanel";
 const MAX_DISPLAY = 40;
 
 export default function App() {
-  const { week, breeding, cats, log, history, nextWeek, reset } = useSimStore();
+  const { week, breeding, cats, totalDeaths, log, history, nextWeek, reset } = useSimStore();
   const aliveCats = cats.filter((cat) => cat.alive);
   const maleCount = aliveCats.filter((cat) => cat.sex === "male").length;
   const femaleCount = aliveCats.filter((cat) => cat.sex === "female").length;
@@ -41,6 +41,15 @@ export default function App() {
           </p>
         </div>
 
+        <div className="sidebar-action-row header-sim-actions">
+          <button className="button button-primary" onClick={nextWeek}>
+            1週間進める
+          </button>
+          <button className="button" onClick={reset}>
+            リセット
+          </button>
+        </div>
+
         <div className="page-actions">
           <ControlPanel />
         </div>
@@ -62,19 +71,17 @@ export default function App() {
               <span><i className="legend-dot female" /> 非発情メス</span>
             </div>
 
-            <div className="legend-group panel panel--compact">
-              <div className="legend-title">枠線（成熟状態）</div>
-              <span><i className="legend-ring mature" /> 成熟個体</span>
-              <span><i className="legend-ring immature" /> 未成熟個体（こねこ含む）</span>
-            </div>
+            <div className="legend-side-stack">
+              <div className="legend-group panel panel--compact">
+                <div className="legend-title">枠線（成熟状態）</div>
+                <span><i className="legend-ring mature" /> 成熟個体</span>
+                <span><i className="legend-ring immature" /> 未成熟個体（こねこ含む）</span>
+              </div>
 
-            <div className="panel panel--compact sidebar-action-row">
-              <button className="button button-primary" onClick={nextWeek}>
-                1週間進める
-              </button>
-              <button className="button" onClick={reset}>
-                リセット
-              </button>
+              <div className="panel panel--compact total-deaths-card">
+                <div className="legend-title">全期間総死亡数</div>
+                <div className="total-deaths-value">{totalDeaths}</div>
+              </div>
             </div>
           </div>
 
@@ -108,7 +115,7 @@ export default function App() {
             </article>
           </section>
 
-          <section className="panel">
+          <section className="panel log-panel">
             <div className="panel-heading panel-heading--tight">
               <div>
                 <p className="panel-kicker">Activity</p>

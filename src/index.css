@@ -69,18 +69,35 @@ select {
   min-width: 520px;
 }
 
+.header-sim-actions {
+  flex: 0 0 170px;
+  margin-top: 0;
+  align-self: flex-start;
+}
+
 .page-actions .control-panel {
   margin: 0;
 }
 
 .page-actions .control-list {
-  grid-template-columns: repeat(5, minmax(110px, 1fr));
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
   gap: 10px;
+}
+
+.header-sim-actions .button {
+  width: 100%;
 }
 
 .page-actions .control-item {
   width: 100%;
   padding: 10px;
+}
+
+.page-actions .control-item--readonly {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 6px 0 0;
 }
 
 .page-actions .control-item-top {
@@ -304,11 +321,40 @@ select {
   min-width: 0;
 }
 
+.trend-panel,
+.log-panel {
+  width: 100%;
+  max-width: 500px;
+}
+
 .legend-bar {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
   align-items: start;
+}
+
+.legend-side-stack {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.total-deaths-card {
+  min-height: 72px;
+  background: #ffeaea;
+  border-color: #ffb3b3;
+}
+
+.total-deaths-card .legend-title {
+  color: #cf222e;
+}
+
+.total-deaths-value {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #cf222e;
 }
 
 .bottom-row {
@@ -511,7 +557,7 @@ select {
 }
 
 .control-panel {
-  padding-right: 0;
+  padding: 0;
 }
 
 .control-list {
@@ -528,6 +574,10 @@ select {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: rgba(246, 248, 250, 0.72);
+}
+
+.control-item--readonly {
+  grid-template-rows: 1fr;
 }
 
 .control-item-top {
@@ -667,8 +717,7 @@ input[type="range"] {
 
 .log-output {
   margin: 0;
-  min-height: 320px;
-  max-height: 520px;
+  max-height: calc(14 * 1.65em + 32px);
   overflow: auto;
   padding: 16px;
   border: 1px solid var(--border);
@@ -696,8 +745,18 @@ input[type="range"] {
     grid-template-columns: 1fr 1fr;
   }
 
+  .total-deaths-card {
+    grid-column: auto;
+  }
+
   .page-actions {
     min-width: 0;
+  }
+
+  .header-sim-actions {
+    flex-basis: auto;
+    width: 100%;
+    margin-top: 0;
   }
 
   .page-actions .control-list {
@@ -733,12 +792,16 @@ input[type="range"] {
 }
 
 @media (min-width: 601px) and (max-width: 1200px) {
+  .header-sim-actions {
+    margin-top: 0;
+  }
+
   .page-actions {
     min-width: 0;
     width: 100%;
   }
 
   .page-actions .control-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

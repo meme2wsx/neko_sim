@@ -11,7 +11,7 @@ export default function StatsChart({ data }: Props) {
 
   if (data.length === 0) {
     return (
-      <section className="panel">
+      <section className="panel trend-panel">
         <div className="panel-heading">
           <div>
             <p className="panel-kicker">Trend</p>
@@ -51,7 +51,7 @@ export default function StatsChart({ data }: Props) {
   const latest = data[data.length - 1];
 
   return (
-    <section className="panel">
+    <section className="panel trend-panel">
       <div className="panel-heading">
         <div>
           <p className="panel-kicker">Trend</p>

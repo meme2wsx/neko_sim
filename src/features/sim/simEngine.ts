@@ -5,12 +5,6 @@ function isBreedingWeek(week: number, breedingWeeks: number): boolean {
   return (week % 52) < breedingWeeks;
 }
 
-function randomInt(min: number, max: number): number {
-  const safeMin = Math.min(min, max);
-  const safeMax = Math.max(min, max);
-  return Math.floor(Math.random() * (safeMax - safeMin + 1)) + safeMin;
-}
-
 function randomSex(): "male" | "female" {
   return Math.random() < 0.5 ? "male" : "female";
 }
@@ -78,7 +72,7 @@ function updateFemale(cat: CatNode, breeding: boolean, params: SimParams): Femal
   switch (phase) {
     case "pregnant":
       if (pregnancyCounter >= 9) {
-        const litterSize = randomInt(params.litterMin, params.litterMax);
+        const litterSize = params.litterSize;
 
         return {
           cat: {
@@ -180,7 +174,7 @@ function getDeathProbability(cat: CatNode, populationSize: number, params: SimPa
   return Math.min(0.95, base + crowding * 0.15);
 }
 
-function applyMortality(cats: CatNode[], log: string[], params: SimParams): CatNode[] {
+function applyMortality(cats: CatNode[], log: string[], params: SimParams): { survivors: CatNode[]; deaths: number } {
   const survivors: CatNode[] = [];
   let deaths = 0;
 
@@ -203,7 +197,7 @@ function applyMortality(cats: CatNode[], log: string[], params: SimParams): CatN
   }
 
   log.push(`今週の死亡数: ${deaths}`);
-  return survivors;
+  return { survivors, deaths };
 }
 
 function buildStatsPoint(week: number, cats: CatNode[]): StatsPoint {
@@ -249,7 +243,8 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
     log.push(`今週生まれた子猫: ${newborns.length}`);
   }
 
-  cats = applyMortality(cats, log, state.params);
+  const mortality = applyMortality(cats, log, state.params);
+  cats = mortality.survivors;
 
   const males = cats.filter((c) => c.alive && c.sex === "male" && c.mature);
   const estrusFemales = cats.filter(
@@ -281,6 +276,7 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
     week: nextWeek,
     breeding,
     cats,
+    totalDeaths: state.totalDeaths + mortality.deaths,
     log,
     history,
     params: state.params,
