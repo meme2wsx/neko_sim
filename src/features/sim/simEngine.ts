@@ -262,10 +262,21 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
     log.push(`妊娠成立: ${pregnancies.length}`);
   }
 
+  const stats = {
+    week: nextWeek,
+    total: cats.length,
+    male: cats.filter(c => c.sex === "male").length,
+    female: cats.filter(c => c.sex === "female").length,
+    kittens: cats.filter(c => c.ageWeeks < 10).length,
+  };
+
+  const history = [...state.history, stats].slice(-200);
+
   return {
     week: nextWeek,
     breeding,
     cats,
     log,
+    history,
   };
 }

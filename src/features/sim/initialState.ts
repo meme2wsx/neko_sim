@@ -25,5 +25,6 @@ export function createInitialState(): SimWeekState {
     breeding: true,
     cats: createInitialCats(),
     log: ["初期化完了"],
+    history: [],
   };
 }

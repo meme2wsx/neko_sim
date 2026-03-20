@@ -64,3 +64,15 @@
 .legend-dot.female {
   background: #f9a8d4;
 }
+
+.network-summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #334155;
+}
+
+.network-meta {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #475569;
+}

@@ -5,4 +5,15 @@ export type SimWeekState = {
   breeding: boolean;
   cats: CatNode[];
   log: string[];
+  history: StatsPoint[];
 };
+
+export type StatsPoint = {
+  week: number;
+  total: number;
+  male: number;
+  female: number;
+  kittens: number;
+};
+
+

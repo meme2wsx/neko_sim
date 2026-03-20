@@ -9,6 +9,8 @@ type Point = {
   y: number;
 };
 
+const MAX_DISPLAY = 40;
+
 function getNodeColor(cat: CatNode): string {
   if (cat.sex === "male") {
     return "#60a5fa";
@@ -40,12 +42,15 @@ function layoutVertical(nodes: CatNode[], x: number, height: number): Map<number
 
   if (nodes.length === 0) return map;
 
-  const gap = height / (nodes.length + 1);
+  const topPadding = 44;
+  const bottomPadding = 20;
+  const usableHeight = height - topPadding - bottomPadding;
+  const gap = usableHeight / (nodes.length + 1);
 
   nodes.forEach((node, index) => {
     map.set(node.id, {
       x,
-      y: gap * (index + 1),
+      y: topPadding + gap * (index + 1),
     });
   });
 
@@ -56,8 +61,14 @@ export default function NetworkView({ cats }: Props) {
   const width = 700;
   const height = 420;
 
-  const males = cats.filter((c) => c.alive && c.sex === "male");
-  const females = cats.filter((c) => c.alive && c.sex === "female");
+  const allMales = cats.filter((c) => c.alive && c.sex === "male");
+  const allFemales = cats.filter((c) => c.alive && c.sex === "female");
+
+  const males = allMales.slice(0, MAX_DISPLAY);
+  const females = allFemales.slice(0, MAX_DISPLAY);
+
+  const hiddenMaleCount = Math.max(0, allMales.length - males.length);
+  const hiddenFemaleCount = Math.max(0, allFemales.length - females.length);
 
   const malePositions = layoutVertical(males, 180, height);
   const femalePositions = layoutVertical(females, 520, height);
@@ -116,7 +127,7 @@ export default function NetworkView({ cats }: Props) {
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={20}
+                r={16}
                 fill={getNodeColor(cat)}
                 stroke={cat.mature ? "#1e3a8a" : "#94a3b8"}
                 strokeWidth={3}
@@ -137,7 +148,7 @@ export default function NetworkView({ cats }: Props) {
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={20}
+                r={16}
                 fill={getNodeColor(cat)}
                 stroke={cat.mature ? "#881337" : "#94a3b8"}
                 strokeWidth={3}
@@ -148,6 +159,24 @@ export default function NetworkView({ cats }: Props) {
             </g>
           );
         })}
+
+        {hiddenMaleCount > 0 && (
+          <g>
+            <rect x={110} y={height - 36} width={140} height={24} rx={12} fill="#e2e8f0" />
+            <text x={180} y={height - 20} textAnchor="middle" className="network-summary-label">
+              +{hiddenMaleCount} 匹 非表示
+            </text>
+          </g>
+        )}
+
+        {hiddenFemaleCount > 0 && (
+          <g>
+            <rect x={450} y={height - 36} width={140} height={24} rx={12} fill="#fce7f3" />
+            <text x={520} y={height - 20} textAnchor="middle" className="network-summary-label">
+              +{hiddenFemaleCount} 匹 非表示
+            </text>
+          </g>
+        )}
       </svg>
 
       <div className="network-legend">
@@ -155,6 +184,10 @@ export default function NetworkView({ cats }: Props) {
         <span><i className="legend-dot estrus" /> 発情中メス</span>
         <span><i className="legend-dot pregnant" /> 妊娠中メス</span>
         <span><i className="legend-dot female" /> 通常メス</span>
+      </div>
+
+      <div className="network-meta">
+        表示中: オス {males.length}/{allMales.length} ・ メス {females.length}/{allFemales.length}
       </div>
     </div>
   );
