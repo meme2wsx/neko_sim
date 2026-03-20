@@ -1,4 +1,5 @@
 import { useSimStore } from "./features/sim/simStore";
+import NetworkView from "./components/NetworkView";
 
 export default function App() {
   const { week, breeding, cats, log, nextWeek, reset } = useSimStore();
@@ -13,6 +14,8 @@ export default function App() {
 
       <button onClick={nextWeek}>1週間進める</button>
       <button onClick={reset}>リセット</button>
+
+      <NetworkView cats={cats} />
 
       <h2>猫一覧</h2>
       <ul>
