@@ -100,3 +100,170 @@
   border: 2px solid #94a3b8;
   box-sizing: border-box;
 }
+:root {
+  font-family: sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f5f5f5;
+}
+
+.app-shell {
+  padding: 20px 28px 40px;
+}
+
+.panel {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+}
+
+.params-block {
+  margin-bottom: 16px;
+}
+
+.top-bar {
+  margin-bottom: 10px;
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(420px, 0.95fr) minmax(420px, 1.05fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.top-grid-left,
+.top-grid-right {
+  min-width: 0;
+}
+
+/* ここでネットワークを少し細く見せる */
+.top-grid-left .panel {
+  margin-bottom: 0;
+}
+
+.top-grid-right .panel {
+  margin-bottom: 0;
+}
+
+.network-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fcfcfc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.network-title {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #374151;
+}
+
+.network-edge {
+  stroke: #cbd5e1;
+  stroke-width: 2;
+}
+
+.node-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: white;
+}
+
+.network-legend {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.legend-group {
+  margin-bottom: 8px;
+}
+
+.legend-title {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.legend-dot.male {
+  background: #60a5fa;
+}
+
+.legend-dot.estrus {
+  background: #fb7185;
+}
+
+.legend-dot.pregnant {
+  background: #ef4444;
+}
+
+.legend-dot.lactating {
+  background: #f59e0b;
+}
+
+.legend-dot.weaning {
+  background: #facc15;
+}
+
+.legend-dot.female {
+  background: #f9a8d4;
+}
+
+.legend-ring {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: white;
+  box-sizing: border-box;
+}
+
+.legend-ring.mature {
+  border: 3px solid #1e3a8a;
+}
+
+.legend-ring.immature {
+  border: 3px solid #94a3b8;
+}
+
+.network-summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #334155;
+}
+
+.network-meta {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+@media (max-width: 1100px) {
+  .top-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -58,8 +58,8 @@ function layoutVertical(nodes: CatNode[], x: number, height: number): Map<number
 }
 
 export default function NetworkView({ cats }: Props) {
-  const width = 700;
-  const height = 420;
+const width = 560;
+const height = 420;
 
   const allMales = cats.filter((c) => c.alive && c.sex === "male");
   const allFemales = cats.filter((c) => c.alive && c.sex === "female");
