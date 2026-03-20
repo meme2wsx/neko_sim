@@ -31,26 +31,23 @@ function getNodeColor(cat: CatNode): string {
 }
 
 function getNodeLabel(cat: CatNode): string {
-  if (cat.sex === "male") {
-    return `M${cat.id}`;
-  }
-  return `F${cat.id}`;
+  return String(cat.id);
 }
 
-function layoutVertical(nodes: CatNode[], x: number, height: number): Map<number, Point> {
+function layoutHorizontal(nodes: CatNode[], y: number, width: number): Map<number, Point> {
   const map = new Map<number, Point>();
 
   if (nodes.length === 0) return map;
 
-  const topPadding = 44;
-  const bottomPadding = 20;
-  const usableHeight = height - topPadding - bottomPadding;
-  const gap = usableHeight / (nodes.length + 1);
+  const leftPadding = 30;
+  const rightPadding = 30;
+  const usableWidth = width - leftPadding - rightPadding;
+  const gap = usableWidth / (nodes.length + 1);
 
   nodes.forEach((node, index) => {
     map.set(node.id, {
-      x,
-      y: topPadding + gap * (index + 1),
+      x: leftPadding + gap * (index + 1),
+      y,
     });
   });
 
@@ -58,8 +55,13 @@ function layoutVertical(nodes: CatNode[], x: number, height: number): Map<number
 }
 
 export default function NetworkView({ cats }: Props) {
-const width = 560;
-const height = 420;
+  const width = 560;
+  const height = 280;
+  const maleY = 92;
+  const femaleY = 202;
+  const dividerY = 148;
+  const maleHiddenY = maleY - 40;
+  const femaleHiddenY = Math.min(height - 30, femaleY + 26);
 
   const allMales = cats.filter((c) => c.alive && c.sex === "male");
   const allFemales = cats.filter((c) => c.alive && c.sex === "female");
@@ -70,8 +72,8 @@ const height = 420;
   const hiddenMaleCount = Math.max(0, allMales.length - males.length);
   const hiddenFemaleCount = Math.max(0, allFemales.length - females.length);
 
-  const malePositions = layoutVertical(males, 180, height);
-  const femalePositions = layoutVertical(females, 520, height);
+  const malePositions = layoutHorizontal(males, maleY, width);
+  const femalePositions = layoutHorizontal(females, femaleY, width);
 
   const estrusFemales = females.filter((c) => c.phase === "estrus");
   const matureMales = males.filter((c) => c.mature);
@@ -89,8 +91,14 @@ const height = 420;
   const weaningCount = cats.filter((c) => c.sex === "female" && c.phase === "weaning").length;
 
   return (
-    <div className="panel">
-      <h2>ネットワーク表示</h2>
+    <section className="panel">
+      <div className="panel-heading">
+        <div>
+          <p className="panel-kicker">Relations</p>
+          <h2>ネットワーク表示</h2>
+        </div>
+        <span className="panel-count">{males.length + females.length} visible</span>
+      </div>
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -98,12 +106,14 @@ const height = 420;
         role="img"
         aria-label="猫ネットワーク"
       >
-        <text x={140} y={28} className="network-title">
+        <rect x={1} y={1} width={width - 2} height={height - 2} rx={16} className="network-frame" />
+        <text x={24} y={38} className="network-title">
           オス
         </text>
-        <text x={500} y={28} className="network-title">
+        <text x={24} y={168} className="network-title">
           メス
         </text>
+        <line x1={20} y1={dividerY} x2={width - 20} y2={dividerY} className="network-divider" />
 
         {previewEdges.map((edge, i) => {
           const from = malePositions.get(edge.from);
@@ -131,12 +141,12 @@ const height = 420;
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={16}
+                r={12}
                 fill={getNodeColor(cat)}
                 stroke={cat.mature ? "#1e3a8a" : "#94a3b8"}
-                strokeWidth={3}
+                strokeWidth={2.5}
               />
-              <text x={p.x} y={p.y + 4} textAnchor="middle" className="node-label">
+              <text x={p.x} y={p.y + 3} textAnchor="middle" className="node-label">
                 {getNodeLabel(cat)}
               </text>
             </g>
@@ -152,12 +162,12 @@ const height = 420;
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={16}
+                r={12}
                 fill={getNodeColor(cat)}
                 stroke={cat.mature ? "#881337" : "#94a3b8"}
-                strokeWidth={3}
+                strokeWidth={2.5}
               />
-              <text x={p.x} y={p.y + 4} textAnchor="middle" className="node-label">
+              <text x={p.x} y={p.y + 3} textAnchor="middle" className="node-label">
                 {getNodeLabel(cat)}
               </text>
             </g>
@@ -166,8 +176,8 @@ const height = 420;
 
         {hiddenMaleCount > 0 && (
           <g>
-            <rect x={110} y={height - 36} width={140} height={24} rx={12} fill="#e2e8f0" />
-            <text x={180} y={height - 20} textAnchor="middle" className="network-summary-label">
+            <rect x={width - 164} y={maleHiddenY} width={140} height={24} rx={12} fill="#ddf4ff" />
+            <text x={width - 94} y={maleHiddenY + 16} textAnchor="middle" className="network-summary-label">
               +{hiddenMaleCount} 匹 非表示
             </text>
           </g>
@@ -175,8 +185,8 @@ const height = 420;
 
         {hiddenFemaleCount > 0 && (
           <g>
-            <rect x={450} y={height - 36} width={140} height={24} rx={12} fill="#fce7f3" />
-            <text x={520} y={height - 20} textAnchor="middle" className="network-summary-label">
+            <rect x={width - 164} y={femaleHiddenY} width={140} height={24} rx={12} fill="#ffeff7" />
+            <text x={width - 94} y={femaleHiddenY + 16} textAnchor="middle" className="network-summary-label">
               +{hiddenFemaleCount} 匹 非表示
             </text>
           </g>
@@ -185,7 +195,6 @@ const height = 420;
 
       <div className="network-legend">
         <div className="legend-group">
-
           <div className="legend-title">背景色（状態）</div>
 
           <span><i className="legend-dot male" /> オス</span>
@@ -213,6 +222,6 @@ const height = 420;
         {" / "}
         離乳中 {weaningCount}
       </div>
-    </div>
+    </section>
   );
 }

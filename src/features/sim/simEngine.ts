@@ -220,7 +220,7 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
   const nextWeek = state.week + 1;
   const breeding = isBreedingWeek(nextWeek, state.params.breedingWeeks);
 
-  const log: string[] = [`今週ログ <${breeding ? "繁殖期" : "非繁殖期"}>`];
+  const log: string[] = [`今週のできこと <${breeding ? "繁殖期" : "非繁殖期"}>`];
 
   let nextId = getNextCatId(state.cats);
   const newborns: CatNode[] = [];
