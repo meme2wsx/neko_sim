@@ -86,10 +86,6 @@ export default function NetworkView({ cats }: Props) {
       })
       : [];
 
-  const immatureCount = cats.filter((c) => !c.mature).length;
-  const lactatingCount = cats.filter((c) => c.sex === "female" && c.phase === "lactating").length;
-  const weaningCount = cats.filter((c) => c.sex === "female" && c.phase === "weaning").length;
-
   return (
     <section className="panel">
       <div className="panel-heading">
@@ -192,36 +188,6 @@ export default function NetworkView({ cats }: Props) {
           </g>
         )}
       </svg>
-
-      <div className="network-legend">
-        <div className="legend-group">
-          <div className="legend-title">背景色（状態）</div>
-
-          <span><i className="legend-dot male" /> オス</span>
-          <span><i className="legend-dot estrus" /> 発情メス</span>
-          <span><i className="legend-dot pregnant" /> 妊娠中メス</span>
-          <span><i className="legend-dot lactating" /> 授乳中メス</span>
-          <span><i className="legend-dot weaning" /> 離乳中メス</span>
-          <span><i className="legend-dot female" /> 非発情メス</span>
-        </div>
-
-        <div className="legend-group">
-          <div className="legend-title">枠線（成熟状態）</div>
-
-          <span><i className="legend-ring mature" /> 成熟個体</span>
-          <span><i className="legend-ring immature" /> 未成熟個体（こねこ含む）</span>
-        </div>
-      </div>
-
-      <div className="network-meta">
-        表示中: オス {males.length}/{allMales.length} ・ メス {females.length}/{allFemales.length}
-        {" / "}
-        未成熟個体 {immatureCount}
-        {" / "}
-        授乳中 {lactatingCount}
-        {" / "}
-        離乳中 {weaningCount}
-      </div>
     </section>
   );
 }

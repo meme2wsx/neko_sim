@@ -3,8 +3,10 @@ import NetworkView from "./components/NetworkView";
 import StatsChart from "./components/StatsChart";
 import ControlPanel from "./components/ControlPanel";
 
+const MAX_DISPLAY = 40;
+
 export default function App() {
-  const { week, breeding, cats, log, history, params, nextWeek, reset } = useSimStore();
+  const { week, breeding, cats, log, history, nextWeek, reset } = useSimStore();
   const aliveCats = cats.filter((cat) => cat.alive);
   const maleCount = aliveCats.filter((cat) => cat.sex === "male").length;
   const femaleCount = aliveCats.filter((cat) => cat.sex === "female").length;
@@ -12,31 +14,80 @@ export default function App() {
   const activePhaseCount = aliveCats.filter(
     (cat) => cat.sex === "female" && cat.phase && cat.phase !== "anestrus"
   ).length;
+  const allMalesNet = cats.filter((c) => c.alive && c.sex === "male");
+  const allFemalesNet = cats.filter((c) => c.alive && c.sex === "female");
+  const malesNet = allMalesNet.slice(0, MAX_DISPLAY);
+  const femalesNet = allFemalesNet.slice(0, MAX_DISPLAY);
+  const immatureCount = cats.filter((c) => !c.mature).length;
+  const lactatingCount = cats.filter((c) => c.sex === "female" && c.phase === "lactating").length;
+  const weaningCount = cats.filter((c) => c.sex === "female" && c.phase === "weaning").length;
 
   return (
     <div className="app-shell">
       <header className="page-header">
-        <div>
+        <div className="page-heading-content">
           <div className="page-eyebrow">neko_sim / dashboard</div>
-          <h1 className="page-title">猫シミュレーション</h1>
+          <div className="page-title-row">
+            <h1 className="page-title">猫シミュレーション</h1>
+            <div className="top-bar">
+              <span className="status-badge">Week {week}</span>
+              <span className={`status-badge ${breeding ? "status-badge--open" : "status-badge--muted"}`}>
+                {breeding ? "繁殖期" : "非繁殖期"}
+              </span>
+            </div>
+          </div>
           <p className="page-subtitle">
             繁殖サイクル、個体数推移、成熟状態を週ごとに追跡します。
           </p>
         </div>
 
         <div className="page-actions">
-          <div className="top-bar">
-            <span className="status-badge">Week {week}</span>
-            <span className={`status-badge ${breeding ? "status-badge--open" : "status-badge--muted"}`}>
-              {breeding ? "繁殖期" : "非繁殖期"}
-            </span>
-          </div>
+          <ControlPanel />
         </div>
       </header>
 
-      <div className="workspace-grid">
-        <div className="workspace-main">
+      <div className="main-grid">
+        {/* 左カラム: ネットワーク表示 + legend + ボタン */}
+        <div className="main-left">
           <NetworkView cats={cats} />
+
+          <div className="legend-bar">
+            <div className="legend-group panel panel--compact">
+              <div className="legend-title">背景色（状態）</div>
+              <span><i className="legend-dot male" /> オス</span>
+              <span><i className="legend-dot estrus" /> 発情メス</span>
+              <span><i className="legend-dot pregnant" /> 妊娠中メス</span>
+              <span><i className="legend-dot lactating" /> 授乳中メス</span>
+              <span><i className="legend-dot weaning" /> 離乳中メス</span>
+              <span><i className="legend-dot female" /> 非発情メス</span>
+            </div>
+
+            <div className="legend-group panel panel--compact">
+              <div className="legend-title">枠線（成熟状態）</div>
+              <span><i className="legend-ring mature" /> 成熟個体</span>
+              <span><i className="legend-ring immature" /> 未成熟個体（こねこ含む）</span>
+            </div>
+
+            <div className="panel panel--compact sidebar-action-row">
+              <button className="button button-primary" onClick={nextWeek}>
+                1週間進める
+              </button>
+              <button className="button" onClick={reset}>
+                リセット
+              </button>
+            </div>
+          </div>
+
+          <div className="network-meta">
+            表示中: オス {malesNet.length}/{allMalesNet.length} ・ メス {femalesNet.length}/{allFemalesNet.length}
+            {" / "}未成熟個体 {immatureCount}
+            {" / "}授乳中 {lactatingCount}
+            {" / "}離乳中 {weaningCount}
+          </div>
+        </div>
+
+        {/* 右カラム: グラフ + summary + 猫一覧/ログ */}
+        <div className="main-right">
           <StatsChart data={history} />
 
           <section className="summary-grid summary-grid--compact" aria-label="シミュレーション概要">
@@ -55,78 +106,19 @@ export default function App() {
               <strong className="summary-value">{activePhaseCount}</strong>
               <span className="summary-meta">発情・妊娠・授乳・離乳を集計</span>
             </article>
-            <article className="summary-card summary-card--compact">
-              <span className="summary-label">環境設定</span>
-              <strong className="summary-value">K {params.carryingCapacity}</strong>
-              <span className="summary-meta">繁殖期間 {params.breedingWeeks}週</span>
-            </article>
+          </section>
+
+          <section className="panel">
+            <div className="panel-heading panel-heading--tight">
+              <div>
+                <p className="panel-kicker">Activity</p>
+                <h2>ログ</h2>
+              </div>
+              <span className="panel-count">{log.length} entries</span>
+            </div>
+            <pre className="log-output">{log.join("\n")}</pre>
           </section>
         </div>
-
-        <aside className="workspace-side">
-          <ControlPanel />
-
-          <section className="panel panel--compact">
-            <div className="panel-heading">
-              <div>
-                <p className="panel-kicker">Simulation</p>
-                <h2>シミュレーション操作</h2>
-              </div>
-            </div>
-
-            <div className="sidebar-action-row">
-              <button className="button button-primary" onClick={nextWeek}>
-                1週間進める
-              </button>
-              <button className="button" onClick={reset}>
-                リセット
-              </button>
-            </div>
-          </section>
-        </aside>
-      </div>
-
-      <div className="bottom-grid">
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <p className="panel-kicker">Population</p>
-              <h2>猫一覧</h2>
-            </div>
-            <span className="panel-count">{aliveCats.length} cats</span>
-          </div>
-
-          <ul className="cat-list">
-          {cats.map((c) => (
-            <li key={c.id} className="cat-row">
-              <div className="cat-row-primary">
-                <span className="cat-id">#{c.id}</span>
-                <span className={`cat-sex ${c.sex === "male" ? "cat-sex--male" : "cat-sex--female"}`}>
-                  {c.sex === "male" ? "オス" : "メス"}
-                </span>
-              </div>
-              <div className="cat-row-meta">
-                <span>{c.ageWeeks}週齢</span>
-                <span>{c.mature ? "成熟" : "未成熟"}</span>
-                <span>{c.alive ? "生存" : "死亡"}</span>
-                {c.sex === "female" ? <span>{c.phase ?? "anestrus"}</span> : null}
-              </div>
-            </li>
-          ))}
-          </ul>
-        </section>
-
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <p className="panel-kicker">Activity</p>
-              <h2>ログ</h2>
-            </div>
-            <span className="panel-count">{log.length} entries</span>
-          </div>
-
-          <pre className="log-output">{log.join("\n")}</pre>
-        </section>
       </div>
     </div>
   );
