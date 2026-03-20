@@ -1,12 +1,14 @@
 import type { CatNode, FemalePhase } from "../../types/cat";
-import type { SimWeekState } from "../../types/sim";
+import type { SimParams, SimWeekState, StatsPoint } from "../../types/sim";
 
-function isBreedingWeek(week: number): boolean {
-  return (week % 52) < 39;
+function isBreedingWeek(week: number, breedingWeeks: number): boolean {
+  return (week % 52) < breedingWeeks;
 }
 
 function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  const safeMin = Math.min(min, max);
+  const safeMax = Math.max(min, max);
+  return Math.floor(Math.random() * (safeMax - safeMin + 1)) + safeMin;
 }
 
 function randomSex(): "male" | "female" {
@@ -38,7 +40,7 @@ type FemaleUpdateResult = {
   litterSize: number;
 };
 
-function updateFemale(cat: CatNode, breeding: boolean): FemaleUpdateResult {
+function updateFemale(cat: CatNode, breeding: boolean, params: SimParams): FemaleUpdateResult {
   const ageWeeks = cat.ageWeeks + 1;
   const mature = ageWeeks >= 32;
 
@@ -76,7 +78,7 @@ function updateFemale(cat: CatNode, breeding: boolean): FemaleUpdateResult {
   switch (phase) {
     case "pregnant":
       if (pregnancyCounter >= 9) {
-        const litterSize = randomInt(3, 6);
+        const litterSize = randomInt(params.litterMin, params.litterMax);
 
         return {
           cat: {
@@ -163,13 +165,14 @@ function updateMale(cat: CatNode): CatNode {
   };
 }
 
-function getDeathProbability(cat: CatNode, populationSize: number, carryingCapacity: number): number {
-  const crowding = Math.max(0, populationSize - carryingCapacity) / carryingCapacity;
+function getDeathProbability(cat: CatNode, populationSize: number, params: SimParams): number {
+  const crowding =
+    Math.max(0, populationSize - params.carryingCapacity) / params.carryingCapacity;
 
   let base = 0.01;
 
   if (cat.ageWeeks < 10) {
-    base = 0.08;
+    base = 0.08 * params.kittenMortalityBoost;
   } else if (cat.ageWeeks > 260) {
     base = 0.04;
   }
@@ -177,8 +180,7 @@ function getDeathProbability(cat: CatNode, populationSize: number, carryingCapac
   return Math.min(0.95, base + crowding * 0.15);
 }
 
-function applyMortality(cats: CatNode[], log: string[]): CatNode[] {
-  const carryingCapacity = 60;
+function applyMortality(cats: CatNode[], log: string[], params: SimParams): CatNode[] {
   const survivors: CatNode[] = [];
   let deaths = 0;
 
@@ -189,7 +191,7 @@ function applyMortality(cats: CatNode[], log: string[]): CatNode[] {
       continue;
     }
 
-    const deathProbability = getDeathProbability(cat, cats.length, carryingCapacity);
+    const deathProbability = getDeathProbability(cat, cats.length, params);
 
     if (Math.random() < deathProbability) {
       deaths += 1;
@@ -204,9 +206,19 @@ function applyMortality(cats: CatNode[], log: string[]): CatNode[] {
   return survivors;
 }
 
+function buildStatsPoint(week: number, cats: CatNode[]): StatsPoint {
+  return {
+    week,
+    total: cats.length,
+    male: cats.filter((c) => c.sex === "male").length,
+    female: cats.filter((c) => c.sex === "female").length,
+    kittens: cats.filter((c) => c.ageWeeks < 10).length,
+  };
+}
+
 export function stepSimulation(state: SimWeekState): SimWeekState {
   const nextWeek = state.week + 1;
-  const breeding = isBreedingWeek(nextWeek);
+  const breeding = isBreedingWeek(nextWeek, state.params.breedingWeeks);
 
   const log: string[] = [`今週ログ <${breeding ? "繁殖期" : "非繁殖期"}>`];
 
@@ -218,7 +230,7 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
       return updateMale(cat);
     }
 
-    const result = updateFemale(cat, breeding);
+    const result = updateFemale(cat, breeding, state.params);
 
     if (result.gaveBirth) {
       log.push(`メス #${cat.id} が ${result.litterSize} 匹出産`);
@@ -237,7 +249,7 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
     log.push(`今週生まれた子猫: ${newborns.length}`);
   }
 
-  cats = applyMortality(cats, log);
+  cats = applyMortality(cats, log, state.params);
 
   const males = cats.filter((c) => c.alive && c.sex === "male" && c.mature);
   const estrusFemales = cats.filter(
@@ -262,14 +274,7 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
     log.push(`妊娠成立: ${pregnancies.length}`);
   }
 
-  const stats = {
-    week: nextWeek,
-    total: cats.length,
-    male: cats.filter(c => c.sex === "male").length,
-    female: cats.filter(c => c.sex === "female").length,
-    kittens: cats.filter(c => c.ageWeeks < 10).length,
-  };
-
+  const stats = buildStatsPoint(nextWeek, cats);
   const history = [...state.history, stats].slice(-200);
 
   return {
@@ -278,5 +283,6 @@ export function stepSimulation(state: SimWeekState): SimWeekState {
     cats,
     log,
     history,
+    params: state.params,
   };
 }

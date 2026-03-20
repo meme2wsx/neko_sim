@@ -12,9 +12,9 @@ function createInitialCats(count = 10): CatNode[] {
       ageWeeks,
       alive: true,
       mature: ageWeeks >= 32,
-      dominance: female ? undefined : Math.min(1, (ageWeeks - 32) / 64),
+      dominance: female ? undefined : Math.min(1, Math.max(0, (ageWeeks - 32) / 64)),
       phase: female ? "anestrus" : undefined,
-      pregnancyCounter: 0,
+      pregnancyCounter: female ? 0 : undefined,
     };
   });
 }
@@ -26,5 +26,12 @@ export function createInitialState(): SimWeekState {
     cats: createInitialCats(),
     log: ["初期化完了"],
     history: [],
+    params: {
+      litterMin: 3,
+      litterMax: 6,
+      carryingCapacity: 60,
+      kittenMortalityBoost: 1.0,
+      breedingWeeks: 39,
+    },
   };
 }
